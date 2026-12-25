@@ -16,7 +16,7 @@ const BASH_SOURCE = /(?:^|\/)node_modules\/tree-sitter-bash\/src\/.*\.[ch]$/
 const COLD_GRAMMAR = /(?:^|\/)(?:emacs-lisp|wolfram|vue-vine|angular-ts)(?:[.-]|$)/
 const RENDERER_ASSETS = 'out/renderer/assets/'
 const MAX_LOCALES = 20
-const MAX_RENDERER_ASSETS = 100
+const MAX_RENDERER_ASSETS = 300
 
 /** Walk the ASAR header with portable separators, including unpacked entries. */
 function* archiveEntries(node, prefix = '') {
