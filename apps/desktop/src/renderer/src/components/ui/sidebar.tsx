@@ -12,7 +12,6 @@ type Page = 'about' | 'chat' | 'home' | 'settings' | 'subscriptions'
 interface SidebarProps {
   currentPage: Page
   onPageChange: (page: Page) => void
-  onOpenTools: () => void
   onOpenSearch: () => void
   transcriptsActive?: boolean
 }
@@ -23,7 +22,6 @@ interface SidebarProps {
 export function Sidebar({
   currentPage,
   onPageChange,
-  onOpenTools,
   onOpenSearch,
   transcriptsActive = false
 }: SidebarProps) {
@@ -60,12 +58,6 @@ export function Sidebar({
       icon: appSidebarIcons.subscriptions,
       label: t('menu.rss'),
       onClick: () => onPageChange('subscriptions')
-    },
-    {
-      id: 'tools',
-      icon: appSidebarIcons.tools,
-      label: t('menu.tools'),
-      onClick: onOpenTools
     }
   ]
 

@@ -7,8 +7,8 @@ const { parseArgs } = require('node:util')
 const { getRawHeader } = require('@electron/asar')
 const { DEFAULT_DIST_ROOT, getPackagedTargets } = require('./packaged-targets.cjs')
 
-const MAC_LOCALES = 'ar de en en_GB es fr id it ja ko pt_BR pt_PT ru tr zh_CN zh_TW'.split(' ')
-const PAK_LOCALES = 'ar de en-US en-GB es fr id it ja ko pt-BR pt-PT ru tr zh-CN zh-TW'.split(' ')
+const MAC_LOCALES = 'en zh_CN'.split(' ')
+const PAK_LOCALES = 'en-US zh-CN'.split(' ')
 const GENDERED_LOCALE = /_(?:MASCULINE|FEMININE|NEUTER)\.lproj$/
 const PRUNED_PACKAGE =
   /(?:^|\/)node_modules\/(?:d3(?:-[^/]+)?|dagre-d3-es|dompurify|delaunator|internmap|robust-predicates|layout-base|cose-base|khroma|@upsetjs\/venn\.js|imsc|localforage|mux-embed|parse5|oniguruma-to-es|oniguruma-parser|regex|regex-recursion|regex-utilities|react-i18next|i18next|lodash-es)(?:\/|$)/

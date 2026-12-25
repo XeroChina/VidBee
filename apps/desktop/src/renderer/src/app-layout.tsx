@@ -41,7 +41,6 @@ import {
   shouldCollapsePlaybackBar,
   shouldShowPlaybackBar
 } from './lib/transcript-playback'
-import { withDesktopUtm } from './lib/url'
 import { cookieSetupRequestAtom } from './store/cookie-setup'
 import { loadSettingsAtom, settingsAtom, settingsLoadedAtom } from './store/settings'
 import { loadSubscriptionsAtom, setSubscriptionsAtom } from './store/subscriptions'
@@ -172,7 +171,6 @@ export function AppLayout() {
     visible: playbackBarVisible
   })
   const currentPage = pathToPage(pathname)
-  const toolsUrl = withDesktopUtm('https://vidbee.org/tools/')
   const analyticsEnabled = settingsLoaded && settings.enableAnalytics !== false
 
   useEffect(() => {
@@ -290,10 +288,6 @@ export function AppLayout() {
       ipcEvents.removeListener(AGENT_NOTIFICATION_OPEN_CHANNEL, unsubscribe)
     }
   }, [navigate])
-
-  const handleOpenTools = useCallback(() => {
-    window.open(toolsUrl, '_blank')
-  }, [toolsUrl])
 
   useEffect(() => {
     setRendererTelemetryEnabled(analyticsEnabled)
@@ -513,7 +507,6 @@ export function AppLayout() {
         <Sidebar
           currentPage={currentPage}
           onOpenSearch={() => setSearchOpen(true)}
-          onOpenTools={handleOpenTools}
           onPageChange={handlePageChange}
           transcriptsActive={hasActiveTranscripts}
         />

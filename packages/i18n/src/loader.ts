@@ -1,5 +1,5 @@
-import en from './locales/en.json'
 import { type LanguageCode, normalizeLanguageCode } from './languages'
+import en from './locales/en.json'
 
 export type TranslationDictionary = typeof en
 
@@ -7,19 +7,7 @@ const loadedLocales = new Map<LanguageCode, TranslationDictionary>([['en', en]])
 const inflightLocales = new Map<LanguageCode, Promise<TranslationDictionary>>()
 
 const localeImporters: Record<LanguageCode, () => Promise<{ default: TranslationDictionary }>> = {
-  ar: () => import('./locales/ar.json'),
-  de: () => import('./locales/de.json'),
   en: () => Promise.resolve({ default: en }),
-  es: () => import('./locales/es.json'),
-  fr: () => import('./locales/fr.json'),
-  id: () => import('./locales/id.json'),
-  it: () => import('./locales/it.json'),
-  ja: () => import('./locales/ja.json'),
-  ko: () => import('./locales/ko.json'),
-  pt: () => import('./locales/pt.json'),
-  ru: () => import('./locales/ru.json'),
-  tr: () => import('./locales/tr.json'),
-  'zh-TW': () => import('./locales/zh-TW.json'),
   zh: () => import('./locales/zh.json')
 }
 

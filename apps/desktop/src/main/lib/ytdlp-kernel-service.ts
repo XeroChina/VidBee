@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
-import { createReadStream, createWriteStream, type Stats } from 'node:fs'
+import { createReadStream, createWriteStream, existsSync, type Stats } from 'node:fs'
 import {
   chmod,
   copyFile,
@@ -12,7 +12,7 @@ import {
   stat,
   writeFile
 } from 'node:fs/promises'
-import { basename, join, relative } from 'node:path'
+import { basename, delimiter, join, relative } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { YtDlpKernelStatus } from '@shared/types'
@@ -149,6 +149,26 @@ function buildUnavailableError(
   }
   lines.push('Bundled engine fallback failed:', bundledError)
   return lines.join('\n')
+}
+
+const SURROUNDING_QUOTES_RE = /^"|"$/g
+
+/**
+ * Locate yt-dlp in the system PATH.
+ */
+function findSystemYtDlp(platform: string): string | null {
+  const pathEnv = process.env.PATH || process.env.Path || ''
+  if (!pathEnv) {
+    return null
+  }
+  const executableName = platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp'
+  for (const dir of pathEnv.split(delimiter).filter(Boolean)) {
+    const candidate = join(dir.replace(SURROUNDING_QUOTES_RE, ''), executableName)
+    if (existsSync(candidate)) {
+      return candidate
+    }
+  }
+  return null
 }
 
 /**
@@ -334,6 +354,9 @@ export class YtDlpKernelService extends EventEmitter {
       this.setStatus({ ...this.status, preparationStep: null, progress: null, state: 'checking' })
     }
     try {
+      if (await this.activateSystemYtDlp()) {
+        return true
+      }
       if (await this.activatePersistedBundle()) {
         return true
       }
@@ -345,6 +368,43 @@ export class YtDlpKernelService extends EventEmitter {
       const managedError = formatKernelError(error)
       this.options.logger?.warn(`Managed kernel preparation failed: ${managedError}`)
       return this.activateBundledFallback(managedError)
+    }
+  }
+
+  /**
+   * Reuse a system-installed yt-dlp binary on PATH without copying or hashing bundles.
+   */
+  private async activateSystemYtDlp(): Promise<boolean> {
+    const systemPath = findSystemYtDlp(this.options.platform)
+    if (!systemPath) {
+      return false
+    }
+    try {
+      await this.assertExecutable(systemPath)
+      const [ytDlpVersion, { nodeVersion, ...runtimes }] = await Promise.all([
+        this.probeVersion(systemPath),
+        this.probeJsRuntimes()
+      ])
+      const paths = { ...runtimes, ytDlpPath: systemPath }
+      this.options.activate(paths)
+      this.activePaths = paths
+      this.setStatus({
+        error: null,
+        nodeVersion,
+        preparationStep: null,
+        progress: null,
+        ready: true,
+        source: 'bundled',
+        state: 'up-to-date',
+        ytDlpVersion
+      })
+      this.options.logger?.info(`Using system yt-dlp from PATH: ${systemPath} (${ytDlpVersion})`)
+      return true
+    } catch (error) {
+      this.options.logger?.warn(
+        `System yt-dlp at ${systemPath} failed validation; falling back: ${String(error)}`
+      )
+      return false
     }
   }
 
@@ -791,21 +851,13 @@ export class YtDlpKernelService extends EventEmitter {
   }
 
   /**
-   * Schedule exactly one future background check.
+   * Background automatic update checks are disabled; manual updates still run via checkForUpdates().
    */
-  private scheduleAt(timestamp: number): void {
+  private scheduleAt(_timestamp: number): void {
     if (this.checkTimer) {
       clearTimeout(this.checkTimer)
       this.checkTimer = null
     }
-    if (this.stopped) {
-      return
-    }
-    const delay = Math.max(0, timestamp - this.now())
-    this.checkTimer = setTimeout(() => {
-      this.checkTimer = null
-      void this.checkForUpdates()
-    }, delay)
   }
 
   /**

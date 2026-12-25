@@ -8,57 +8,9 @@ export const languages = {
     name: 'English',
     hreflang: 'en'
   },
-  es: {
-    name: 'Español',
-    hreflang: 'es'
-  },
-  ar: {
-    name: 'العربية',
-    hreflang: 'ar'
-  },
-  id: {
-    name: 'Bahasa Indonesia',
-    hreflang: 'id'
-  },
-  pt: {
-    name: 'Português',
-    hreflang: 'pt-BR'
-  },
-  fr: {
-    name: 'Français',
-    hreflang: 'fr'
-  },
-  it: {
-    name: 'Italiano',
-    hreflang: 'it'
-  },
   zh: {
     name: '中文',
     hreflang: 'zh-CN'
-  },
-  'zh-TW': {
-    name: '繁體中文',
-    hreflang: 'zh-TW'
-  },
-  ko: {
-    name: '한국어',
-    hreflang: 'ko'
-  },
-  ja: {
-    name: '日本語',
-    hreflang: 'ja'
-  },
-  ru: {
-    name: 'Русский',
-    hreflang: 'ru'
-  },
-  tr: {
-    name: 'Türkçe',
-    hreflang: 'tr'
-  },
-  de: {
-    name: 'Deutsch',
-    hreflang: 'de'
   }
 } as const satisfies Record<string, LanguageDefinition>
 

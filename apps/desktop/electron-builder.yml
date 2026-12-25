@@ -3,27 +3,9 @@ productName: VidBee
 compression: maximum
 # Electron uses .lproj names on macOS and different .pak names on Windows and Linux.
 electronLanguages:
-  - ar
-  - de
   - en-US
-  - en-GB
-  - en_GB
-  - es
-  - fr
-  - id
-  - it
-  - ja
-  - ko
-  - pt-BR
-  - pt_BR
-  - pt-PT
-  - pt_PT
-  - ru
-  - tr
   - zh-CN
   - zh_CN
-  - zh-TW
-  - zh_TW
 directories:
   buildResources: build
 beforePack: build/before-pack.cjs
@@ -166,6 +148,11 @@ extraResources:
       - '!deno'
       - '!deno.exe'
       - '!node{,/**}'
+      - '!ffmpeg{,/**}'
+      - '!yt-dlp.exe'
+      - '!yt-dlp'
+      - '!yt-dlp_linux'
+      - '!yt-dlp_macos{,/**}'
   # NOTE: VidBee CLI is now distributed standalone via npm / brew / shell
   # installer (NEX-148). Desktop no longer bundles `@vidbee/cli` and no
   # longer ships a `vidbee` shim. Users install the CLI explicitly with
@@ -173,8 +160,7 @@ extraResources:
 win:
   executableName: vidbee
   target:
-    - nsis
-    - portable
+    - dir
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
@@ -211,5 +197,5 @@ appImage:
 npmRebuild: true
 publish:
   provider: github
-  owner: nexmoe
-  repo: vidbee
+  owner: XeroChina
+  repo: VidBee

@@ -4,6 +4,43 @@ import path from 'node:path'
 import { scopedLoggers } from '../utils/logger'
 import { resolveBundledResourcesPath } from './bundled-resources-path'
 
+const SURROUNDING_QUOTES_RE = /^"|"$/g
+
+/**
+ * Find an executable file on the system PATH.
+ */
+const findInSystemPath = (fileName: string): string | null => {
+  const pathEnv = process.env.PATH || process.env.Path || ''
+  if (!pathEnv) {
+    return null
+  }
+
+  const dirs = pathEnv.split(path.delimiter).filter(Boolean)
+  for (const dir of dirs) {
+    const candidate = path.join(dir.replace(SURROUNDING_QUOTES_RE, ''), fileName)
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate
+      }
+    } catch {
+      // Ignore unreadable PATH entries.
+    }
+  }
+
+  return null
+}
+
+/**
+ * Check whether ffprobe is available beside ffmpeg or on PATH.
+ */
+const hasMatchingFfprobe = (ffmpegPath: string, ffprobeFileName: string): boolean => {
+  const siblingFfprobe = path.join(path.dirname(ffmpegPath), ffprobeFileName)
+  if (fs.existsSync(siblingFfprobe)) {
+    return true
+  }
+  return Boolean(findInSystemPath(ffprobeFileName))
+}
+
 /**
  * Manage ffmpeg and ffprobe discovery for packaged and development builds.
  */
@@ -73,17 +110,27 @@ class FfmpegManager {
   }
 
   /**
-   * Resolve the bundled ffmpeg binary, validating that ffprobe is colocated.
-   *
-   * The desktop app deliberately uses ONLY its shipped ffmpeg/ffprobe (under
-   * resources/ffmpeg/). FFMPEG_PATH and any system install are ignored so the
-   * runtime behaves identically everywhere and can't break on an incompatible
-   * system ffmpeg.
+   * Resolve ffmpeg in priority order:
+   * 1. Explicit FFMPEG_PATH environment variable
+   * 2. System PATH (with colocated or PATH ffprobe)
+   * 3. Bundled fallback under resources/ffmpeg/
    */
   private async findFfmpegBinary(): Promise<string> {
     const platform = os.platform()
     const ffmpegFileName = platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'
     const ffprobeFileName = platform === 'win32' ? 'ffprobe.exe' : 'ffprobe'
+
+    const envFfmpegPath = process.env.FFMPEG_PATH?.trim()
+    if (envFfmpegPath && fs.existsSync(envFfmpegPath)) {
+      scopedLoggers.engine.info('Using ffmpeg from FFMPEG_PATH:', envFfmpegPath)
+      return envFfmpegPath
+    }
+
+    const systemFfmpegPath = findInSystemPath(ffmpegFileName)
+    if (systemFfmpegPath && hasMatchingFfprobe(systemFfmpegPath, ffprobeFileName)) {
+      scopedLoggers.engine.info('Using ffmpeg from system PATH:', systemFfmpegPath)
+      return systemFfmpegPath
+    }
 
     const bundledDir = path.join(this.getResourcesPath(), 'ffmpeg')
     const ffmpegPath = path.join(bundledDir, ffmpegFileName)
@@ -91,7 +138,7 @@ class FfmpegManager {
 
     if (!(fs.existsSync(ffmpegPath) && fs.existsSync(ffprobePath))) {
       throw new Error(
-        `Bundled ffmpeg/ffprobe not found in ${bundledDir}. Ensure they are packaged under resources/ffmpeg/.`
+        `ffmpeg/ffprobe not found in FFMPEG_PATH, system PATH, or ${bundledDir}. Please install ffmpeg on your system or place ffmpeg/ffprobe under resources/ffmpeg/.`
       )
     }
 

@@ -2,8 +2,29 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app } from 'electron'
 
+const PORTABLE_MARKER_FILE = 'portable'
+
+const findPortableMarkerRoot = (): string => {
+  if (!app.isPackaged) {
+    return ''
+  }
+
+  const execDir = path.dirname(process.execPath)
+  const candidates = [execDir, path.resolve(execDir, '..')]
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(path.join(candidate, PORTABLE_MARKER_FILE))) {
+      return candidate
+    }
+  }
+
+  return ''
+}
+
 export const portableRoot =
-  process.env.PORTABLE_EXECUTABLE_DIR || process.env.VIDBEE_PORTABLE_DIR || ''
+  process.env.PORTABLE_EXECUTABLE_DIR ||
+  process.env.VIDBEE_PORTABLE_DIR ||
+  findPortableMarkerRoot()
 
 export const isPortableMode = portableRoot.length > 0
 const portableRootMarkerPath = portableRoot ? path.join(portableRoot, 'Data', '.portable-root') : ''
@@ -55,7 +76,7 @@ export const getPortablePath = (...segments: string[]): string => {
 }
 
 export const getPortableDownloadsPath = (): string => {
-  return getPortablePath('Downloads')
+  return getPortablePath('Data', 'Downloads')
 }
 
 export const configurePortableMode = (): void => {
@@ -77,10 +98,11 @@ export const configurePortableMode = (): void => {
   const cacheDir = getPortablePath('Data', 'Cache')
   const configDir = getPortablePath('Data', 'Config')
   const localShareDir = getPortablePath('Data', 'LocalShare')
+  const denoDir = getPortablePath('Data', 'Deno')
   const logsDir = getPortablePath('Data', 'Logs')
   const crashDumpsDir = getPortablePath('Data', 'CrashDumps')
   const downloadsDir = getPortableDownloadsPath()
-  const tempDir = getPortablePath('Temp')
+  const tempDir = getPortablePath('Data', 'Temp')
 
   for (const dir of [
     roamingDir,
@@ -97,6 +119,7 @@ export const configurePortableMode = (): void => {
     cacheDir,
     configDir,
     localShareDir,
+    denoDir,
     logsDir,
     crashDumpsDir,
     downloadsDir,
@@ -112,9 +135,11 @@ export const configurePortableMode = (): void => {
   setEnvPath('XDG_CACHE_HOME', cacheDir)
   setEnvPath('XDG_CONFIG_HOME', configDir)
   setEnvPath('XDG_DATA_HOME', localShareDir)
+  setEnvPath('DENO_DIR', denoDir)
   setEnvPath('TEMP', tempDir)
   setEnvPath('TMP', tempDir)
   setEnvPath('VIDBEE_PORTABLE', '1')
+  setEnvPath('VIDBEE_PORTABLE_DIR', portableRoot)
 
   setAppPath('appData', roamingDir)
   setAppPath('userData', userDataDir)

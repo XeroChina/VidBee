@@ -27,57 +27,16 @@ const TIME_ZONE_LANGUAGE: Readonly<Record<string, LanguageCode>> = {
   'Asia/Urumqi': 'zh',
   'Asia/Harbin': 'zh',
   'Asia/Kashgar': 'zh',
-  'Asia/Urumchi': 'zh',
-  'Asia/Taipei': 'zh-TW',
-  'Asia/Hong_Kong': 'zh-TW',
-  'Asia/Macau': 'zh-TW',
-  'Asia/Tokyo': 'ja',
-  'Asia/Seoul': 'ko',
-  'Europe/Berlin': 'de',
-  'Europe/Paris': 'fr',
-  'Europe/Rome': 'it',
-  'Europe/Madrid': 'es',
-  'Europe/Moscow': 'ru',
-  'Europe/Istanbul': 'tr',
-  'America/Sao_Paulo': 'pt',
-  'Asia/Jakarta': 'id',
-  'Asia/Riyadh': 'ar'
+  'Asia/Urumchi': 'zh'
 }
 
 const COUNTRY_LANGUAGE: Readonly<Record<string, LanguageCode>> = {
   CN: 'zh',
-  SG: 'zh',
-  TW: 'zh-TW',
-  HK: 'zh-TW',
-  MO: 'zh-TW',
-  JP: 'ja',
-  KR: 'ko',
-  DE: 'de',
-  FR: 'fr',
-  IT: 'it',
-  ES: 'es',
-  BR: 'pt',
-  PT: 'pt',
-  RU: 'ru',
-  TR: 'tr',
-  ID: 'id',
-  SA: 'ar',
-  AE: 'ar'
+  SG: 'zh'
 }
 
 const BASE_LANGUAGE: Readonly<Record<string, LanguageCode>> = {
-  ar: 'ar',
-  de: 'de',
   en: 'en',
-  es: 'es',
-  fr: 'fr',
-  id: 'id',
-  it: 'it',
-  ja: 'ja',
-  ko: 'ko',
-  pt: 'pt',
-  ru: 'ru',
-  tr: 'tr',
   zh: 'zh'
 }
 
@@ -92,10 +51,7 @@ export const languageFromTag = (tag: string | null | undefined): LanguageCode | 
   if (!cleaned || cleaned === 'c' || cleaned === 'posix') {
     return null
   }
-  const [base = '', region = ''] = cleaned.split('-')
-  if (base === 'zh') {
-    return ['hant', 'tw', 'hk', 'mo'].includes(region) ? 'zh-TW' : 'zh'
-  }
+  const [base = ''] = cleaned.split('-')
   return BASE_LANGUAGE[base] ?? null
 }
 

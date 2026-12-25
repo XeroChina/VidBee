@@ -61,7 +61,7 @@ export function About() {
   const [updateDownloadProgress, setUpdateDownloadProgress] = useState<number | null>(null)
   const [isStoreManaged, setIsStoreManaged] = useState<boolean | null>(null)
   const websiteUrl = buildLocalizedVidBeeUrl('/', i18n.language)
-  const downloadUrl = buildLocalizedVidBeeUrl('/download/', i18n.language)
+  const downloadUrl = 'https://github.com/XeroChina/VidBee/releases/latest'
   const changelogUrl = buildLocalizedVidBeeUrl('/changelog/', i18n.language)
   const shareTargetUrl = websiteUrl
 
@@ -301,7 +301,7 @@ export function About() {
                       <Button asChild size="sm" variant="outline">
                         <a
                           aria-label={t('about.actions.openRepo')}
-                          href="https://github.com/nexmoe/vidbee"
+                          href="https://github.com/XeroChina/VidBee"
                           rel="noreferrer"
                           target="_blank"
                         >
