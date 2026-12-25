@@ -22,9 +22,7 @@ const findPortableMarkerRoot = (): string => {
 }
 
 export const portableRoot =
-  process.env.PORTABLE_EXECUTABLE_DIR ||
-  process.env.VIDBEE_PORTABLE_DIR ||
-  findPortableMarkerRoot()
+  process.env.PORTABLE_EXECUTABLE_DIR || process.env.VIDBEE_PORTABLE_DIR || findPortableMarkerRoot()
 
 export const isPortableMode = portableRoot.length > 0
 const portableRootMarkerPath = portableRoot ? path.join(portableRoot, 'Data', '.portable-root') : ''
