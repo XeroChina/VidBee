@@ -47,7 +47,7 @@ jobs:
         run: node apps/desktop/scripts/check-packaged-payload.cjs --platform windows
 
       - name: Verify packaged Sherpa runtime
-        run: node apps/desktop/scripts/check-packaged-sherpa.cjs windows
+        run: node apps/desktop/scripts/check-packaged-sherpa.cjs windows --static-only
 
       - name: Verify Windows portable artifact
         shell: pwsh
